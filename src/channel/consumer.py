@@ -9,6 +9,8 @@ from collections.abc import Callable
 from typing import Any
 
 import httpx
+from opentelemetry import trace
+from opentelemetry.propagate import extract
 
 from .audit import AuditUnavailable
 from .contracts import ContractError, count
@@ -17,6 +19,7 @@ from .secrets import SecretMissing
 from .service import Replies
 
 log = logging.getLogger("channel.consumer")
+tracer = trace.get_tracer("channel.consumer")
 
 
 class ReplyConsumer(threading.Thread):
@@ -53,6 +56,15 @@ class ReplyConsumer(threading.Thread):
         if msg is None or msg.error():
             return
         dataset = self.replies.r.cfg.replies
+        # Each reply is sent in its producer's trace (its traceparent header), so the provider call
+        # and its audit event follow the change that asked for it.
+        headers = {k: (v.decode() if isinstance(v, bytes) else str(v)) for k, v in (msg.headers() or [])}
+        with tracer.start_as_current_span(
+            "channel.reply", context=extract(headers), attributes={"valxel.dataset": dataset}
+        ):
+            self._reply(msg, dataset)
+
+    def _reply(self, msg: Any, dataset: str) -> None:
         try:
             self.replies.handle(json.loads(msg.value()))
         except (ContractError, Refused, ValueError, KeyError, TypeError) as exc:
