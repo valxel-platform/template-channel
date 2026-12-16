@@ -20,9 +20,10 @@ from typing import Any
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, generate_latest
+from valxel import cohorts, events, telemetry
+from valxel.audit import Actor, Auditor, AuditUnavailable, make_sink, require_encryption
 
-from . import cohorts, errors, events, flags, http_metrics, management, telemetry
-from .audit import Actor, Auditor, AuditUnavailable, make_sink, require_encryption
+from . import errors, flags, http_metrics, management
 from .auth import Caller, JwtVerifier, RateLimiter, Verifier, authenticate
 from .component import COMPONENT
 from .config import Config, load

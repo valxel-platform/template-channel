@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from valxel.audit import Auditor, MemorySink
 
 from channel.app import build, create_app
-from channel.audit import Auditor, MemorySink
 from channel.settings import Settings
 from channel.store import MemoryStore
 from channel.verify import mailgun_signature, twilio_signature

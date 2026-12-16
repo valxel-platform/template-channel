@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 from opentelemetry import trace
 from opentelemetry.propagate import extract
+from valxel.audit import AuditUnavailable
 
-from .audit import AuditUnavailable
 from .contracts import ContractError, count
 from .providers import Refused
 from .secrets import SecretMissing
