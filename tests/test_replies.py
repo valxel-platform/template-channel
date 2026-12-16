@@ -82,7 +82,7 @@ def test_the_consumer_sends_parks_and_retries(env):
 def test_no_audit_record_means_the_reply_is_tried_again(env):
     linked(env, "slack")
     env.sink.fail = True
-    from channel.audit import AuditUnavailable
+    from valxel.audit import AuditUnavailable
 
     with pytest.raises(AuditUnavailable):
         env.rt.replies.handle(reply())

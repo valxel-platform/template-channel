@@ -32,8 +32,10 @@ import uuid
 from dataclasses import dataclass, replace
 from typing import Any
 
-from . import cohorts, events, flags, verify
-from .audit import Actor, Auditor
+from valxel import cohorts, events
+from valxel.audit import Actor, Auditor
+
+from . import flags, verify
 from .config import Config
 from .contracts import ContractError, Contracts, count
 from .crypto import Addresses
